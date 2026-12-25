@@ -52,16 +52,40 @@ flowchart LR
 проверки корректности. Он не заявляет о наличии объединённого GPU-ядра, обученной большой
 модели или мирового рекорда.
 
+## Результаты v0.1
+
+Единственная задача, на которой обучалась модель в этой версии, намеренно проста. Модель с 14 288
+параметрами достигла 90,4 % правильных ответов в небольшом диагностическом тесте
+ALUCLU на запоминание; случайный выбор из четырёх значений даёт 25 %. Это один
+seed без модели для сравнения. Результат показывает, что архитектура способна
+обучаться, но ничего не говорит о ёмкости на длинных контекстах.
+
+На одном потоке CPU модель с 363 385 параметрами декодировала 144 токена в секунду
+(медиана). Исходные записи находятся в [`results/`](results/).
+
 ## Установка
 
 Требуется Python 3.10 или новее.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-В Linux и macOS в последней команде используется `.venv/bin/python`.
+Linux и macOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## Минимальный пример
 
@@ -96,13 +120,13 @@ logits, state = model.step(token, state)
 
 Полная проверка переносимой версии:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Отдельные проверки:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
@@ -110,7 +134,7 @@ aluclu-benchmark --torch-threads 1
 ```
 
 При работе с checkout исходного кода для тех же команд также доступны
-обёртки `scripts\*.py`.
+обёртки `scripts/*.py`.
 
 `benchmark_stream.py` генерирует случайные токены вне измеряемого временного
 окна и измеряет prefill отдельно от рекуррентного декодирования. Результат
@@ -133,16 +157,9 @@ aluclu-benchmark --torch-threads 1
 
 Настраиваемая верхняя граница временного горизонта эпизодической памяти:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 Независимо от этого возрастного горизонта точный кэш, отбираемый по остаточной
 неожиданности, может хранить `capacity` записей с наивысшим приоритетом, но его
@@ -153,17 +170,17 @@ T_{\mathrm{retained}}
 
 ## Документация
 
-- `docs/ARCHITECTURE.md`: уравнения, стоимость состояния и вычислений, журнал
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (на турецком): уравнения, стоимость состояния и вычислений, журнал
   ошибок, каузальность и режимы отказа.
-- `docs/RESEARCH_REPORT_TR.md`: литература за 2026 год, альтернативы, план
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (на турецком): литература за 2026 год, альтернативы, план
   бенчмарков и абляций.
-- `docs/EXECUTION_PLAN_TR.md`: пройденные этапы проверки, порядок
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (на турецком): пройденные этапы проверки, порядок
   масштабирования и разработки вычислительных ядер, а также критерии остановки.
-- `docs/BRAND.md`: наименование ALUCLU, техническое сообщение и формат
+- [`docs/BRAND.md`](docs/BRAND.md) (на турецком): наименование ALUCLU, техническое сообщение и формат
   цитирования.
-- `paper/ALUCLU_paper.pdf`: скомпилированная 47-страничная техническая статья;
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): скомпилированная 47-страничная техническая статья;
   исходный LaTeX и библиография находятся в `paper/`.
-- `CHANGELOG.md`: изменения версий.
+- [`CHANGELOG.md`](CHANGELOG.md) (на турецком): изменения версий.
 
 ## Лицензия и цитирование
 
@@ -172,4 +189,4 @@ T_{\mathrm{retained}}
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-Машиночитаемая запись находится в `CITATION.cff`.
+Машиночитаемая запись находится в [`CITATION.cff`](CITATION.cff).

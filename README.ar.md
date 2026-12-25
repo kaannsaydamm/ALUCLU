@@ -1,3 +1,5 @@
+<div dir="rtl">
+
 # ALUCLU
 
 **Adaptive Layered Unified Context with Learned Updates**
@@ -49,16 +51,40 @@ flowchart LR
 الرمز. وهو لا يدّعي توفير نواة GPU مدمجة، أو نموذج كبير مدرَّب، أو رقم قياسي
 عالمي.
 
+## نتائج الإصدار v0.1
+
+المهمة الوحيدة التي دُرِّب عليها النموذج في هذا الإصدار سهلة عمدًا. حقق نموذج يضم 14,288
+معاملًا دقة إجابة بلغت 90.4% في اختبار الاسترجاع التشخيصي الصغير الخاص بـ ALUCLU،
+بينما يعطي التخمين بين القيم الأربع 25%. جرى ذلك ببذرة عشوائية واحدة ومن دون نموذج
+للمقارنة. يدل هذا على أن المعمارية قادرة على التعلم، ولا يقول شيئًا عن سعتها في
+السياقات الطويلة.
+
+على خيط واحد من وحدة المعالجة المركزية، فكّ نموذج يضم 363,385 معاملًا
+144 رمزًا في الثانية (القيمة الوسيطة). توجد السجلات الأولية في [`results/`](results/).
+
 ## التثبيت
 
 يلزم Python 3.10 أو إصدار أحدث.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-في Linux وmacOS، يُستخدم `.venv/bin/python` في الأمر الأخير.
+Linux وmacOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## أبسط استخدام
 
@@ -93,20 +119,20 @@ logits, state = model.step(token, state)
 
 بوابة الإصدار المحمول الكاملة:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 كل أمر على حدة:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
 aluclu-benchmark --torch-threads 1
 ```
 
-تتوافر أيضًا أغلفة `scripts\*.py` للأوامر نفسها عند العمل من نسخة المصدر.
+تتوافر أيضًا أغلفة `scripts/*.py` للأوامر نفسها عند العمل من نسخة المصدر.
 
 يستبعد `benchmark_stream.py` توليد الرموز العشوائية من نافذة التوقيت، ويقيس
 prefill وrecurrent decode كلًّا على حدة. ولا تصح النتيجة إلا للعتاد والدقة
@@ -128,16 +154,9 @@ prefill وrecurrent decode كلًّا على حدة. ولا تصح النتيج�
 
 الحد الأعلى المُهيّأ للأفق الزمني للذاكرة العرضية هو:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 يمكن للذاكرة المخبأة الدقيقة للمفاجأة أن تحتفظ، بصورة مستقلة عن أفق العمر هذا،
 بسجلات `capacity` الأعلى أولوية؛ ومع ذلك تظل سعتها محدودة. وبدقة عددية محدودة
@@ -147,16 +166,16 @@ T_{\mathrm{retained}}
 
 ## الوثائق
 
-- `docs/ARCHITECTURE.md`: المعادلات، وتكلفة الحالة/الحوسبة، وسجل الأخطاء،
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (بالتركية): المعادلات، وتكلفة الحالة/الحوسبة، وسجل الأخطاء،
   والسببية، وأنماط الفشل.
-- `docs/RESEARCH_REPORT_TR.md`: أدبيات عام 2026، والبدائل، وخطة القياس
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (بالتركية): أدبيات عام 2026، والبدائل، وخطة القياس
   المعياري ودراسات الاستئصال.
-- `docs/EXECUTION_PLAN_TR.md`: البوابات المكتملة، وترتيب التوسّع وبناء النوى،
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (بالتركية): البوابات المكتملة، وترتيب التوسّع وبناء النوى،
   ومعايير الإيقاف.
-- `docs/BRAND.md`: تسمية ALUCLU، والرسالة التقنية، وصيغة الاستشهاد.
-- `paper/ALUCLU_paper.pdf`: الورقة التقنية المجمعة في 47 صفحة؛ يوجد مصدر
+- [`docs/BRAND.md`](docs/BRAND.md) (بالتركية): تسمية ALUCLU، والرسالة التقنية، وصيغة الاستشهاد.
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): الورقة التقنية المجمعة في 47 صفحة؛ يوجد مصدر
   LaTeX والمراجع في `paper/`.
-- `CHANGELOG.md`: تغييرات الإصدارات.
+- [`CHANGELOG.md`](CHANGELOG.md) (بالتركية): تغييرات الإصدارات.
 
 ## الترخيص والاستشهاد
 
@@ -164,4 +183,6 @@ T_{\mathrm{retained}}
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-يوجد السجل القابل للقراءة آليًا في `CITATION.cff`.
+يوجد السجل القابل للقراءة آليًا في [`CITATION.cff`](CITATION.cff).
+
+</div>

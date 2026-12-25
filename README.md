@@ -47,16 +47,40 @@ flowchart LR
 This repository is a portable token-recurrent correctness backend. It makes no
 claim of providing a fused GPU kernel, a trained large model, or a world record.
 
+## Results in v0.1
+
+The only trained task in this release is deliberately easy. A model with 14,288
+parameters reached 90.4% answer accuracy on ALUCLU's small recall diagnostic,
+where guessing among the four values gives 25%. This was one seed without a baseline model. It
+shows that the architecture can learn; it says nothing about long-context
+capacity.
+
+On one CPU thread, a model with 363,385 parameters decoded a median of 144 tokens
+per second. The raw records are in [`results/`](results/).
+
 ## Installation
 
 Python 3.10 or later is required.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-On Linux and macOS, use `.venv/bin/python` in the final command.
+Linux and macOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## Minimal usage
 
@@ -91,20 +115,20 @@ across training chunks.
 
 The complete portable release gate:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Individually:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
 aluclu-benchmark --torch-threads 1
 ```
 
-The `scripts\*.py` wrappers for the same commands are also available in a
+The `scripts/*.py` wrappers for the same commands are also available in a
 source checkout.
 
 `benchmark_stream.py` keeps random token generation outside the timing window
@@ -127,16 +151,9 @@ runnable repair under a separate protocol identity.
 
 The configured upper bound of the episodic time horizon is:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 Independently of this age horizon, the exact surprise cache can retain the
 highest-priority `capacity` records; its capacity is still finite. With finite
@@ -146,16 +163,16 @@ limit, ALUCLU exposes the window, cache, rank, and archive budgets in the API.
 
 ## Documentation
 
-- `docs/ARCHITECTURE.md`: equations, state/compute cost, error ledger,
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (in Turkish): equations, state/compute cost, error ledger,
   causality, and failure modes.
-- `docs/RESEARCH_REPORT_TR.md`: 2026 literature, alternatives, and the
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (in Turkish): 2026 literature, alternatives, and the
   benchmark and ablation plan.
-- `docs/EXECUTION_PLAN_TR.md`: completed gates, scaling/kernelization order,
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (in Turkish): completed gates, scaling/kernelization order,
   and stopping criteria.
-- `docs/BRAND.md`: ALUCLU naming, technical message, and citation format.
-- `paper/ALUCLU_paper.pdf`: the compiled 47-page technical paper; LaTeX
+- [`docs/BRAND.md`](docs/BRAND.md) (in Turkish): ALUCLU naming, technical message, and citation format.
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): the compiled 47-page technical paper; LaTeX
   source and bibliography are in `paper/`.
-- `CHANGELOG.md`: release changes.
+- [`CHANGELOG.md`](CHANGELOG.md) (in Turkish): release changes.
 
 ## License and citation
 
@@ -163,4 +180,4 @@ The code is available under the [MIT License](LICENSE). Suggested citation:
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-The machine-readable record is in `CITATION.cff`.
+The machine-readable record is in [`CITATION.cff`](CITATION.cff).

@@ -47,16 +47,40 @@ flowchart LR
 Bu depo taşınabilir token-recurrent doğruluk backend'idir. Fused GPU kernel,
 eğitilmiş büyük model veya dünya rekoru iddiası içermez.
 
+## v0.1 sonuçları
+
+Bu sürümde eğitilen tek görev bilerek kolay seçildi. 14.288 parametreli bir
+model, ALUCLU'nun küçük hatırlama testinde %90,4 cevap doğruluğuna ulaştı; dört
+değer arasından rastgele tahmin %25 verir. Bu, tek seed ile ve karşılaştırma
+modeli olmadan elde edildi. Mimarinin öğrenebildiğini gösterir; uzun bağlam
+kapasitesi hakkında bir şey söylemez.
+
+363.385 parametreli bir model, tek CPU iş parçacığında saniyede medyan 144 token
+çözdü. Ham kayıtlar [`results/`](results/) altındadır.
+
 ## Kurulum
 
 Python 3.10 veya üzeri gerekir.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-Linux ve macOS üzerinde son komutta `.venv/bin/python` kullanılır.
+Linux ve macOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## En küçük kullanım
 
@@ -91,20 +115,20 @@ parçaları arasında hesaplama grafiği tutulmayacaksa
 
 Tüm taşınabilir sürüm kapısı:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Tek tek:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
 aluclu-benchmark --torch-threads 1
 ```
 
-Kaynak checkout'unda aynı komutların `scripts\*.py` sarmalayıcıları da vardır.
+Kaynak checkout'unda aynı komutların `scripts/*.py` sarmalayıcıları da vardır.
 
 `benchmark_stream.py`, rastgele token üretimini zamanlama penceresinin dışında
 tutar ve prefill ile recurrent decode'u ayrı ölçer. Sonuç yalnız çalıştırıldığı
@@ -126,16 +150,9 @@ donanım, precision, model ve referans backend için geçerlidir.
 
 Episodic zaman ufkunun yapılandırılmış üst sınırı:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 Exact surprise cache bu yaş ufkundan bağımsız olarak en yüksek öncelikli
 `capacity` kaydı tutabilir; yine de kapasite sonludur. Sonlu precision ve sabit
@@ -145,16 +162,16 @@ bütçelerini API'de görünür kılar.
 
 ## Belgeler
 
-- `docs/ARCHITECTURE.md`: denklemler, state/hesap maliyeti, hata defteri,
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): denklemler, state/hesap maliyeti, hata defteri,
   nedensellik ve başarısızlık kipleri.
-- `docs/RESEARCH_REPORT_TR.md`: 2026 literatürü, alternatifler, benchmark ve
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md): 2026 literatürü, alternatifler, benchmark ve
   ablation planı.
-- `docs/EXECUTION_PLAN_TR.md`: tamamlanan kapılar, ölçek/kernelleşme sırası ve
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md): tamamlanan kapılar, ölçek/kernelleşme sırası ve
   durdurma ölçütleri.
-- `docs/BRAND.md`: ALUCLU adlandırması, teknik mesaj ve atıf biçimi.
-- `paper/ALUCLU_paper.pdf`: derlenmiş 47 sayfalık teknik makale; LaTeX kaynağı
+- [`docs/BRAND.md`](docs/BRAND.md): ALUCLU adlandırması, teknik mesaj ve atıf biçimi.
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): derlenmiş 47 sayfalık teknik makale; LaTeX kaynağı
   ve bibliyografya `paper/` altındadır.
-- `CHANGELOG.md`: sürüm değişiklikleri.
+- [`CHANGELOG.md`](CHANGELOG.md): sürüm değişiklikleri.
 
 ## Lisans ve atıf
 
@@ -162,4 +179,4 @@ Kod [MIT Lisansı](LICENSE) ile sunulur. Önerilen atıf:
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-Makine tarafından okunabilir kayıt `CITATION.cff` içindedir.
+Makine tarafından okunabilir kayıt [`CITATION.cff`](CITATION.cff) içindedir.

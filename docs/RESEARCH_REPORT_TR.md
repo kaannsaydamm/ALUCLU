@@ -43,7 +43,7 @@ Bu nedenle ALUCLU'nun savunulabilir hedefi “sınırsız exact recall” değil
 
 Her model ve konfigürasyon şu vektörle değerlendirilmelidir:
 
-\[
+```math
 \mathcal{P} =
 (\text{kalite}\uparrow,
 \text{decode throughput}\uparrow,
@@ -52,7 +52,7 @@ Her model ve konfigürasyon şu vektörle değerlendirilmelidir:
 \text{state byte}\downarrow,
 \text{byte/token}\downarrow,
 \text{joule/token}\downarrow)
-\]
+```
 
 Bir konfigürasyon, en az bir boyutta daha iyi olup hiçbir boyutta daha kötü değilse diğerini Pareto-domine eder. Gerçekte kalite ile sistem maliyeti çatışacağı için tek kazanan yerine şu kullanım rejimleri ayrı raporlanmalıdır:
 
@@ -73,9 +73,9 @@ Bir konfigürasyon, en az bir boyutta daha iyi olup hiçbir boyutta daha kötü 
 | Decode | token/s ve TPOT | Prefill hariç, doygun state ile; median, p95 ve p99 |
 | Prefill | token/s ve TTFT | Prompt alımından ilk logite kadar; model-only ve end-to-end ayrı |
 | Fiziksel state | byte/batch ve byte/sequence | Bütün layer, head, local cache, capsule, conv history ve dtype dahil |
-| State sabitliği | büyüme eğimi | Doygunluktan sonra \((B(T_2)-B(T_1))/(T_2-T_1)=0\) olmalı |
+| State sabitliği | büyüme eğimi | Doygunluktan sonra $`(B(T_2)-B(T_1))/(T_2-T_1)=0`$ olmalı |
 | Bellek trafiği | DRAM byte/token | Donanım sayaçlarından toplam read+write / üretilen token |
-| Enerji | joule/token | \(\int(P(t)-P_\text{idle})dt/N_\text{token}\); örnekleme hızı ve idle tanımı kayıtlı |
+| Enerji | joule/token | $`\int(P(t)-P_\text{idle})dt/N_\text{token}`$; örnekleme hızı ve idle tanımı kayıtlı |
 | Sayısal kararlılık | NaN/Inf, norm ve hata | Uzun akışta state normları, gradient normları, compression error ledger |
 
 `tensor_tree_bytes` ile ölçülen benzersiz tensor storage byte yararlıdır; fakat Python nesneleri, allocator fragmentasyonu, framework workspace'i ve kernel geçici alanlarını içermez. Bu nedenle aşağıdakiler ayrı verilmelidir:
@@ -123,12 +123,12 @@ Bu kapılar sonuç değildir; deneylerin başarı ölçütüdür.
 
 Associative recall problemini bir one-way communication problemi olarak düşünelim:
 
-1. Akışın ilk kısmı \(N\) bağımsız anahtar–değer ilişkisini kodlar.
+1. Akışın ilk kısmı $`N`$ bağımsız anahtar–değer ilişkisini kodlar.
 2. Model bu kısmı gördükten sonra elinde yalnız recurrent state kalır.
 3. Akışın ikinci kısmı keyfî bir anahtarı sorgular.
 4. Model ilgili değeri sabit hata olasılığıyla vermelidir.
 
-İlk kısımdaki ilişkiler \(N\) bağımsız biti temsil edecek şekilde seçilebilir. State \(s\) bit ise ilk kısımdan sorgu kısmına yalnız \(s\) bitlik mesaj taşınmış olur. One-way `INDEX`/nearest-neighbor türü iletişim karmaşıklığı alt sınırları, keyfî ilişki ailesini çözmek için \(s=\Omega(N)\) gerektiğini gösterir. Zoology ve Based recall–state ödünleşimini hem deneysel hem teorik olarak inceler; Bhattamishra ve arkadaşları recurrent mimariler ile Transformer'lar arasında linear-vs-logarithmic temsil ayrışmaları verir [S6–S8].
+İlk kısımdaki ilişkiler $`N`$ bağımsız biti temsil edecek şekilde seçilebilir. State $`s`$ bit ise ilk kısımdan sorgu kısmına yalnız $`s`$ bitlik mesaj taşınmış olur. One-way `INDEX`/nearest-neighbor türü iletişim karmaşıklığı alt sınırları, keyfî ilişki ailesini çözmek için $`s=\Omega(N)`$ gerektiğini gösterir. Zoology ve Based recall–state ödünleşimini hem deneysel hem teorik olarak inceler; Bhattamishra ve arkadaşları recurrent mimariler ile Transformer'lar arasında linear-vs-logarithmic temsil ayrışmaları verir [S6–S8].
 
 Bu sonuç üç yanlış kaçış yolunu da kapatır:
 
@@ -140,41 +140,41 @@ Bu sonuç üç yanlış kaçış yolunu da kapatır:
 
 Mevcut episodic yapılandırmada:
 
-- Segment uzunluğu: \(S\),
-- Exact live segment sayısı: \(L\),
-- Archive kapsül sayısı: \(A\),
-- Kapsül başına birleştirilen segment sınırı: \(C\),
-- Archive numerator rank'ı: \(R\).
+- Segment uzunluğu: $`S`$,
+- Exact live segment sayısı: $`L`$,
+- Archive kapsül sayısı: $`A`$,
+- Kapsül başına birleştirilen segment sınırı: $`C`$,
+- Archive numerator rank'ı: $`R`$.
 
 Ring değişimi öncesinde temsil edilen nominal token ufku:
 
-\[
+```math
 T_\text{retained}=S(1+L+AC)
-\]
+```
 
 olarak hesaplanır. Bu sayı “hepsi exact hatırlanır” anlamına gelmez:
 
 - Current ve live segmentlerin value–positive-key numerator faktörleri exact tutulur.
-- Archive numerator'ları rank \(R\)'ye QR + küçük SVD ile truncation geçirir.
-- Archive denominator özeti \(z\) ayrı ve exact toplanır.
+- Archive numerator'ları rank $`R`$'ye QR + küçük SVD ile truncation geçirir.
+- Archive denominator özeti $`z`$ ayrı ve exact toplanır.
 - Kapsül ring'i dolunca en eski kapsül değiştirilir.
 
 Dolayısıyla fiziksel state doygunluktan sonra sabittir; buna karşılık recall kapasitesi sonlu ve archive kısmı kayıplıdır. Bu, teorik alt sınırla uyumlu ve ölçülebilir bir tasarımdır.
 
-Exact surprise cache bu nominal zaman ufkundan farklı davranır: en yüksek \(C_\text{exact}\) residual önceliği arasına giren çok eski bir token ring dönüşlerinden sonra da kalabilir. Bu, retained olay için exact K/V sağlar; fakat yalnız \(C_\text{exact}\) olay tutulduğu ve admission hard olduğu için alt sınırı değiştirmez.
+Exact surprise cache bu nominal zaman ufkundan farklı davranır: en yüksek $`C_\text{exact}`$ residual önceliği arasına giren çok eski bir token ring dönüşlerinden sonra da kalabilir. Bu, retained olay için exact K/V sağlar; fakat yalnız $`C_\text{exact}`$ olay tutulduğu ve admission hard olduğu için alt sınırı değiştirmez.
 
 ### 2.3 “O(1)” ifadesinin doğru kullanımı
 
-ALUCLU için “O(1)” yalnız akış uzunluğu \(T\)'ye göredir:
+ALUCLU için “O(1)” yalnız akış uzunluğu $`T`$'ye göredir:
 
-- Gated delta state: \(O(Hd_kd_v)\),
-- Local cache: \(O(Wd)\),
-- Exact surprise cache: \(O(C_\text{exact}d)\),
-- Episodic state: \(O(LSd + ARd + (L+A)Jm)\),
-- Token başına exact cache okuması: \(O(C_\text{exact}d)\),
-- Token başına capsule taraması: \(O((L+A)\cdot C_\text{slot})\).
+- Gated delta state: $`O(Hd_kd_v)`$,
+- Local cache: $`O(Wd)`$,
+- Exact surprise cache: $`O(C_\text{exact}d)`$,
+- Episodic state: $`O(LSd + ARd + (L+A)Jm)`$,
+- Token başına exact cache okuması: $`O(C_\text{exact}d)`$,
+- Token başına capsule taraması: $`O((L+A)\cdot C_\text{slot})`$.
 
-`H`, `d_k`, `d_v`, pencere `W`, exact cache kapasitesi, slot bütçesi, rank ve sketch boyutu sabit tutulursa bunlar \(T\)'den bağımsızdır. Ancak sabit katsayılar büyük olabilir. O(1) bellek:
+`H`, `d_k`, `d_v`, pencere `W`, exact cache kapasitesi, slot bütçesi, rank ve sketch boyutu sabit tutulursa bunlar $`T`$'den bağımsızdır. Ancak sabit katsayılar büyük olabilir. O(1) bellek:
 
 - Küçük bellek,
 - Düşük DRAM trafiği,
@@ -185,10 +185,10 @@ anlamına otomatik olarak gelmez.
 
 Standard causal Transformer için de karmaşıklık doğru ifade edilmelidir:
 
-- Full-attention prefill/training: \(O(T^2d)\),
-- KV-cached decode'un \(t\). adımı: \(O(td)\),
-- \(T\) tokenlık decode toplamı: \(O(T^2d)\),
-- KV state: \(O(TdL_\text{layer})\).
+- Full-attention prefill/training: $`O(T^2d)`$,
+- KV-cached decode'un $`t`$. adımı: $`O(td)`$,
+- $`T`$ tokenlık decode toplamı: $`O(T^2d)`$,
+- KV state: $`O(TdL_\text{layer})`$.
 
 ---
 
@@ -216,9 +216,9 @@ flowchart LR
 
 Her layer'da çok başlı bir fast-weight state bulunur:
 
-\[
+```math
 S_t\in\mathbb{R}^{H\times d_k\times d_v}.
-\]
+```
 
 Mevcut referans recurrence:
 
@@ -231,24 +231,24 @@ Mevcut referans recurrence:
 
 Bu tasarım saf toplamsal
 
-\[
+```math
 S_t=S_{t-1}+k_tv_t^\top
-\]
+```
 
 güncellemesinden daha uygundur; çünkü aynı veya benzer key'e yeni value yazıldığında eski eşlemeyi kontrollü biçimde düzeltir. Gated DeltaNet-2, erase ve write kararlarını ayrı eksenlere ayırarak KDA ve önceki Gated DeltaNet'i genelleştirir [S1, S2]. Mevcut kod, makalenin fused WY/chunkwise kernel'i değil, aynı tasarım sınıfındaki token-recurrent doğruluk referansıdır.
 
 **Neden çekirdekte?**
 
-- Durum \(T\)'den bağımsızdır.
+- Durum $`T`$'den bağımsızdır.
 - Her token eski belleği hem unutabilir hem düzeltebilir.
 - Global özet ve tekrar eden ilişkiler için yüksek arithmetic düzenliliğe sahiptir.
 - KDA/Mamba sınıfına kıyasla erase/write ayrımını doğrudan ablate etmek mümkündür.
 
-**Sınırı:** \(Hd_kd_v\) finite kapasitedir; yoğun outer-product state keyfî ilişki sayısını exact saklayamaz.
+**Sınırı:** $`Hd_kd_v`$ finite kapasitedir; yoğun outer-product state keyfî ilişki sayısını exact saklayamaz.
 
 ### 3.2 Exact lokal yol: sliding-window softmax attention
 
-Her `local_attention_every` layer'da son \(W\) tokenın K/V'si tutulur. Attention:
+Her `local_attention_every` layer'da son $`W`$ tokenın K/V'si tutulur. Attention:
 
 - Causal,
 - Tam softmax,
@@ -262,35 +262,35 @@ Bu yolun rolü global history saklamak değildir. Yakın token hizalama, kesin k
 
 State maliyeti scheduled layer başına, batch başına yaklaşık:
 
-\[
+```math
 B_\text{local}=2Wd\,b
-\]
+```
 
-byte'tır; \(b\), K/V dtype byte sayısıdır.
+byte'tır; $`b`$, K/V dtype byte sayısıdır.
 
 ### 3.3 Bounded episodic kapsüller
 
 Her `episodic_every` layer'da episodic yol açılır. Akış:
 
-1. Tokenlar \(S\) uzunluklu current segmentte birikir.
-2. Tamamlanmış en yeni \(L\) segment exact live faktör olarak tutulur.
+1. Tokenlar $`S`$ uzunluklu current segmentte birikir.
+2. Tamamlanmış en yeni $`L`$ segment exact live faktör olarak tutulur.
 3. Live sınırı aşılınca en eski segment archive ring'ine girer.
-4. Her archive kapsülü en fazla \(C\) segment alır.
-5. Numerator faktörleri rank \(R\)'ye truncation geçirir; atılan tail normu `error_bound` ledger'ına eklenir.
+4. Her archive kapsülü en fazla $`C`$ segment alır.
+5. Numerator faktörleri rank $`R`$'ye truncation geçirir; atılan tail normu `error_bound` ledger'ına eklenir.
 6. Ring dolduğunda en eski kapsül değiştirilir.
 
 Pozitif ve bounded feature map:
 
-\[
+```math
 \phi(x)=f_\text{min}+
 (f_\text{max}-f_\text{min})\sigma(x)
-\]
+```
 
 denominator'ın pozitif kalmasına yardımcı olur. Numerator düşük-rank sıkıştırılsa bile denominator özeti:
 
-\[
+```math
 z=\sum_j\phi(k_j)
-\]
+```
 
 ayrı saklanır; SVD factoründen denominator türetilmez.
 
@@ -298,26 +298,26 @@ Bu bellek **exact global softmax cache değildir**. Current/live bölüm, linear
 
 ### 3.4 Bounded exact residual-surprise K/V cache
 
-Her `exact_cache_every` layer'da sabit \(C_\text{exact}\) kapasiteli bir exact cache açılır. Gated-delta güncellemesindeki:
+Her `exact_cache_every` layer'da sabit $`C_\text{exact}`$ kapasiteli bir exact cache açılır. Gated-delta güncellemesindeki:
 
-\[
+```math
 e_t=(w_t\odot v_t)-S'_{t-1}(b_t\odot k_t)
-\]
+```
 
 yazma artığının RMS normu:
 
-\[
-s_t=\sqrt{\operatorname{mean}(e_t^2)}
-\]
+```math
+s_t=\sqrt{\mathrm{mean}(e_t^2)}
+```
 
 token önceliği olarak kullanılır. Cache:
 
 1. Boş kapasite varken her tokenı alır.
 2. Dolduktan sonra mevcut minimum öncelikli girdiyi bulur.
-3. Yalnız \(s_t>s_\text{min}\) ise o girdiyi yeni K/V ile değiştirir.
+3. Yalnız $`s_t>s_\text{min}`$ ise o girdiyi yeni K/V ile değiştirir.
 4. Retained K/V çiftlerini her sorguda exact causal softmax ile okur.
 
-Böylece cache, geçmiş boyunca görülen en yüksek residual-surprise skorlarına sahip yaklaşık top-\(C_\text{exact}\) token setini tutar. Local attention son \(W\) tokenı recency üzerinden koruduğu için exact cache'in aynı işi tekrar etmesi gerekmez; rolü recurrent belleğin yazarken en çok zorlandığı seyrek olayları saklamaktır.
+Böylece cache, geçmiş boyunca görülen en yüksek residual-surprise skorlarına sahip yaklaşık top-$`C_\text{exact}`$ token setini tutar. Local attention son $`W`$ tokenı recency üzerinden koruduğu için exact cache'in aynı işi tekrar etmesi gerekmez; rolü recurrent belleğin yazarken en çok zorlandığı seyrek olayları saklamaktır.
 
 Bu mekanizma HOLA'nın “compressive state + bounded exact memory” fikrinden motive edilmiştir [S29], fakat HOLA implementasyonunun kopyası değildir. ALUCLU:
 
@@ -328,14 +328,14 @@ Bu mekanizma HOLA'nın “compressive state + bounded exact memory” fikrinden 
 
 State maliyeti, cache'in etkin olduğu layer başına:
 
-\[
+```math
 B_\text{exact-cache}
 =2C_\text{exact}d\,b
 +4C_\text{exact}
 +C_\text{exact}
-\]
+```
 
-byte'tır. Son iki terim FP32 priority ve boolean valid mask'tir. Read compute \(O(C_\text{exact}d)\)'dir; kapasite sabitken ikisi de \(T\)'den bağımsızdır.
+byte'tır. Son iki terim FP32 priority ve boolean valid mask'tir. Read compute $`O(C_\text{exact}d)`$'dir; kapasite sabitken ikisi de $`T`$'den bağımsızdır.
 
 Bu formül standart fp16/bf16/fp32 çalışma yolunadır. Sayısal doğrulama için
 model state'i float64 ise çok yakın skorların sırasını korumak üzere priority
@@ -347,7 +347,7 @@ de float64 tutulur ve `4*C_exact` terimi `8*C_exact` olur.
 - Residual büyüklüğü bilgi değeriyle aynı değildir. Gürültülü, outlier veya ölçekçe büyük tokenlar faydalı ama düşük residual'lı bilgiyi dışarıda bırakabilir.
 - Age decay olmadığı için erken yüksek skorlar cache'i uzun süre dondurabilir.
 - Diversity kontrolü olmadığı için semantik olarak tekrar eden yüksek-surprise tokenlar kapasiteyi işgal edebilir.
-- Exact kelimesi yalnız retained K/V çiftlerinin softmax okumasını anlatır; hangi tokenların tutulduğu kayıplı ve kapasite \(C_\text{exact}\) ile sınırlıdır.
+- Exact kelimesi yalnız retained K/V çiftlerinin softmax okumasını anlatır; hangi tokenların tutulduğu kayıplı ve kapasite $`C_\text{exact}`$ ile sınırlıdır.
 - Cache dolduktan sonra düşük skorlu bütün yeni bilgi kesin olarak atılır; keyfî eski recall garantisi yoktur.
 
 Bu nedenle surprise policy; recency, FIFO, reservoir/random, learned admission ve diversity-aware seçimle aynı kapasitede ablate edilmelidir. HOLA'nın sonuçları tek yazarlı, Temmuz 2026 tarihli yeni bir preprint bulgusudur; ALUCLU üzerinde bağımsız doğrulama gerekir.
@@ -361,17 +361,17 @@ Router iki sinyali karıştırır:
 
 Slot skorları sonlu sayıda current/live/archive slot üzerinde hesaplanır. Slot sayısı:
 
-\[
+```math
 K_\text{slot}\le 1+L+A
-\]
+```
 
 olduğu için büyüyen segment listesi yoktur.
 
 Sıcaklık sıfırken bütün ağırlıklar tam olarak 1'dir; routed sonuç ungated aggregation ile bit düzeyinde aynıdır. Sıcaklık sıfırdan ayrıldığında ağırlıklar pozitif kalır ve:
 
-\[
+```math
 \sum_i w_i d_i=\sum_i d_i
-\]
+```
 
 olacak şekilde denominator mass korunur. Böylece router numerator katkılarını değiştirirken toplam denominator ölçeğini yapay olarak büyütmez veya küçültmez.
 
@@ -429,15 +429,15 @@ Mevcut testlerin ispat ettiği şey implementasyon invariant'larıdır; model ka
 
 Batch başına, layer başına:
 
-\[
+```math
 N_\text{GDR2}=Hd_kd_v +(k_\text{conv}-1)d
-\]
+```
 
 eleman bulunur. Fast-weight tensor FP32 olduğundan ana terimin byte maliyeti:
 
-\[
+```math
 B_\text{GDR2}=4Hd_kd_v
-\]
+```
 
 olur. Conv history model dtype'ındadır.
 
@@ -447,55 +447,55 @@ Bu state'in her token DRAM'den okunup geri yazılması gerekirse arithmetic inte
 
 Scheduled layer başına:
 
-\[
+```math
 N_\text{local}=2Wd
-\]
+```
 
-elemandır. Decode compute yaklaşık \(O(Wd)\), state de \(O(Wd)\)'dir. `W` büyüdükçe recall artabilir fakat TPOT ve byte/token da doğrusal artar.
+elemandır. Decode compute yaklaşık $`O(Wd)`$, state de $`O(Wd)`$'dir. `W` büyüdükçe recall artabilir fakat TPOT ve byte/token da doğrusal artar.
 
 ### 5.3 Episodic state
 
-Router dimension \(r\), sketch sayısı \(J\), sketch width \(m\) olsun.
+Router dimension $`r`$, sketch sayısı $`J`$, sketch width $`m`$ olsun.
 
 Bir exact live slot:
 
-\[
+```math
 N_\text{live-slot}=
 2Sd+d+r+Jm+2.
-\]
+```
 
 Bir archive slot:
 
-\[
+```math
 N_\text{archive-slot}=
 2Rd+d+r+Jm+2.
-\]
+```
 
 Doygun episodic state yaklaşık:
 
-\[
+```math
 N_\text{episodic}=
 (L+1)N_\text{live-slot}
 A N_\text{archive-slot}
 (k_\text{conv}-1)d.
-\]
+```
 
 Toplam model state'i, bu terimlerin hangi layer'larda etkin olduğuna ve batch'e göre toplanmalıdır. “Tek modül 0.x MB” toplam model bellek iddiası olarak kullanılmamalıdır.
 
 ### 5.4 Exact residual-surprise cache state
 
-Kapasite \(C_\text{exact}\), model width \(d\), model dtype byte sayısı \(b\) için:
+Kapasite $`C_\text{exact}`$, model width $`d`$, model dtype byte sayısı $`b`$ için:
 
-\[
+```math
 B_\text{cache}=
 2C_\text{exact}d\,b
 +4C_\text{exact}
 +C_\text{exact}.
-\]
+```
 
 İlk terim exact K/V, ikinci normal fp16/bf16/fp32 çalışma yolundaki FP32
 priority, üçüncü boolean valid mask'tir. Float64 doğrulamada ikinci terim
-\(8C_\text{exact}\)'tir. Python/PyTorch tensor metadata'sı bu formüle dahil
+$`8C_\text{exact}`$'tir. Python/PyTorch tensor metadata'sı bu formüle dahil
 değildir. Cache state baştan tam kapasitede ayrıldığı için tensor byte ilk
 token ile doygun akış arasında değişmez.
 
@@ -506,9 +506,9 @@ Her cache-enabled layer kendi state'ini taşır; toplam maliyet `ceil(n_layers /
 Mevcut referans uygulamada:
 
 - Gated delta recurrence, zaman ekseninde Python loop ve `einsum`,
-- Local attention, her token cache `cat` ve son \(W\) K/V üzerinde softmax,
-- Exact residual cache, \(C_\text{exact}\) priority içinden minimum seçim ve retained K/V üzerinde softmax,
-- Episodic read, en fazla \(1+L+A\) slot taraması,
+- Local attention, her token cache `cat` ve son $`W`$ K/V üzerinde softmax,
+- Exact residual cache, $`C_\text{exact}`$ priority içinden minimum seçim ve retained K/V üzerinde softmax,
+- Episodic read, en fazla $`1+L+A`$ slot taraması,
 - TensorSketch, her sketch ve polynomial degree için CountSketch + FFT,
 - Archive sınırında QR/SVD
 
@@ -522,28 +522,28 @@ Bu yapı asimptotik olarak bounded olsa da latency düzgün değildir. Archive c
 
 ### 6.1 Sağladığı şey
 
-Normalize route vektörleri \(x,y\) için degree-\(p\) TensorSketch:
+Normalize route vektörleri $`x,y`$ için degree-$`p`$ TensorSketch:
 
-\[
+```math
 \mathbb{E}\left[
 \langle TS_p(x), TS_p(y)\rangle
 \right]
 =(x^\top y)^p
-\]
+```
 
-olacak şekilde homogeneous polynomial kernel'i düşük boyutta tahmin eder. CountSketch sonuçlarının FFT alanında çarpılması, açık \(d^p\) tensor feature oluşturmadan polynomial etkileşim sağlar [S16–S18].
+olacak şekilde homogeneous polynomial kernel'i düşük boyutta tahmin eder. CountSketch sonuçlarının FFT alanında çarpılması, açık $`d^p`$ tensor feature oluşturmadan polynomial etkileşim sağlar [S16–S18].
 
 Mevcut episodic bellekte her tokenın sketch'i slot içinde toplanır. İç çarpımın lineerliği nedeniyle query sketch ile slot sketch toplamının çarpımı, token-kernel skorlarının toplamını tahmin eder. Bu, slot başına bütün route key'lerini saklamadan yüksek dereceli benzerlik sinyali üretir.
 
 ### 6.2 Riskler
 
-1. **Göreli hata:** Beklenen kernel değeri küçükken mutlak sketch gürültüsü sinyale göre büyük olabilir. “Varyans \(O(1/m)\)” ifadesi derece ve açıya bağlı sabitleri gizler.
+1. **Göreli hata:** Beklenen kernel değeri küçükken mutlak sketch gürültüsü sinyale göre büyük olabilir. “Varyans $`O(1/m)`$” ifadesi derece ve açıya bağlı sabitleri gizler.
 2. **Eski variance bound:** Pham–Pagh'ın 2025 güncellemesi, 2013 çalışmasının variance bound'unu düzelttiğini açıkça belirtir [S17]. Raporlama düzeltilmiş analiz ve ampirik kalibrasyona dayanmalıdır.
-3. **Çift derece:** \(p\) çift ise \(x^\top y=-1\) ve \(+1\) aynı büyüklükte polynomial skora gider. Varsayılan config'teki `p=4` bu sign ambiguity'ye sahiptir; diagnostic scriptlerdeki `p=3` bu özel sorunu taşımaz.
+3. **Çift derece:** $`p`$ çift ise $`x^\top y=-1`$ ve $`+1`$ aynı büyüklükte polynomial skora gider. Varsayılan config'teki `p=4` bu sign ambiguity'ye sahiptir; diagnostic scriptlerdeki `p=3` bu özel sorunu taşımaz.
 4. **Signed collision:** Gerçek kernel nonnegative olsa dahi sonlu sketch tahmini negatif olabilir.
-5. **Median-of-\(J\):** Bağımsız tahminlerin medyanı ağır kuyrukları azaltabilir; Count-Min gibi tek yönlü hata garantisi veya unbiasedlık garantisi vermez.
-6. **Slot büyüklüğü etkisi:** Mevcut skorlar `sqrt(count)` ile bölünür. Token başına ortalama benzerlik aynıysa büyük kapsülün skoru yaklaşık \(\sqrt{n}\) ile büyüyebilir; archive slotlar sistematik avantaj kazanabilir.
-7. **Hesap maliyeti:** Token başına \(Jp\) CountSketch/FFT ve tüm bounded slotların `Jm` iç çarpımları gerekir. Küçük tensörlerde kernel launch/FFT overhead'i aritmetiğe baskın olabilir.
+5. **Median-of-$`J`$:** Bağımsız tahminlerin medyanı ağır kuyrukları azaltabilir; Count-Min gibi tek yönlü hata garantisi veya unbiasedlık garantisi vermez.
+6. **Slot büyüklüğü etkisi:** Mevcut skorlar `sqrt(count)` ile bölünür. Token başına ortalama benzerlik aynıysa büyük kapsülün skoru yaklaşık $`\sqrt{n}`$ ile büyüyebilir; archive slotlar sistematik avantaj kazanabilir.
+7. **Hesap maliyeti:** Token başına $`Jp`$ CountSketch/FFT ve tüm bounded slotların `Jm` iç çarpımları gerekir. Küçük tensörlerde kernel launch/FFT overhead'i aritmetiğe baskın olabilir.
 8. **Semantik shortcut:** Exact MQAR'daki tekrar eden aynı tokenlar polynomial router'ı olduğundan güçlü gösterebilir. Paraphrase ve düşük lexical overlap olmadan semantik routing sonucu çıkarılamaz.
 
 ### 6.3 Karar
@@ -555,7 +555,7 @@ TensorSketch korunur, fakat **çekirdek başarının önkoşulu değil auxiliary
 - TensorSketch `p∈{2,3,4}`,
 - `m` ve `J` sweep,
 - `count` normalizasyonu `{1, sqrt(count), count}`,
-- Shifted kernel \(((1+x^\top y)/2)^p\)
+- Shifted kernel $`((1+x^\top y)/2)^p`$
 
 ile eşit state ve wall-clock altında karşılaştırılmasıdır.
 
@@ -586,7 +586,7 @@ Kimi Linear'ın 3:1 KDA-to-global-MLA düzeni kalite-öncelikli çok güçlü bi
 
 - “En iyi kalite” kontrolü olabilir,
 - KV kullanımını full-attention'a göre azaltabilir,
-- Strict \(T\)-independent state kanıtı olamaz.
+- Strict $`T`$-independent state kanıtı olamaz.
 
 ALUCLU'nun araştırma sorusu daha dardır: global full-attention cache olmadan hangi Pareto noktası elde edilebilir?
 
@@ -621,7 +621,7 @@ Bu nedenle HOLA'nın yazar tarafından bildirilen perplexity veya RULER kazançl
 
 Dereceler göreli mühendislik değerlendirmesidir; ölçülmüş benchmark sonucu değildir.
 
-| Aday | \(T\)'ye göre sabit state | Exact yakın bağlam | Uzun recall kapasitesi | Kernel kanıtı | Uygulama riski | Karar |
+| Aday | $`T`$'ye göre sabit state | Exact yakın bağlam | Uzun recall kapasitesi | Kernel kanıtı | Uygulama riski | Karar |
 |---|---:|---:|---|---|---|---|
 | **ALUCLU: GDR2 + SWA + capsules + surprise cache** | Evet | Evet | Orta-yüksek aday; açık bounded kapasite | CPU oracle var, fused yok | Yüksek | Ana araştırma adayı |
 | Saf Gated DeltaNet-2 | Evet | Hayır | Orta-düşük | Resmî güncel kod/kernels | Orta | P0/P1 ana baseline |
@@ -654,7 +654,7 @@ P0 testleri mevcut CPU referans backend ile çalışmalı ve büyük eğitim yat
 |---|---|---|---|---|
 | Recurrence eşitliği | Her branch ve full model | Chunk bölmeleri: 1, asal, rastgele, tam uzunluk | Max/mean absolute error | İlan edilen dtype toleransında aynı |
 | Causal prefix | Full model | Gelecek suffix'i çoklu seed ile değiştir | Prefix max error | Sıfır veya açıklanan deterministik tolerans |
-| State doygunluğu | Full model | \(0.5,1,2,4,8\times T_\text{retained}\) | Tensor byte ve büyüme eğimi | Doygunluk sonrası eğim sıfır |
+| State doygunluğu | Full model | $`0.5,1,2,4,8\times T_\text{retained}`$ | Tensor byte ve büyüme eğimi | Doygunluk sonrası eğim sıfır |
 | Archive wrap | Episodic | En az 10 tam ring turu | Slot sayısı, cursor, error ledger | Sınırlar aşılmıyor; NaN/Inf yok |
 | Compression doğruluğu | Episodic | Rank 1…min(S,d) | Gerçek Frobenius hata / ledger | Ledger atılan tail'i alt tahmin etmiyor |
 | Exact cache top-C | Residual cache | Artan/azalan, tie ve outlier priority akışları | Retained priority/KV | Capacity sonrası doğru minimum replacement |
@@ -663,7 +663,7 @@ P0 testleri mevcut CPU referans backend ile çalışmalı ve büyük eğitim yat
 | Diagnostic MQAR | Transformer, SWA, GDR2, HOLA-benzeri cache, episodic, ALUCLU | Pair/query/gap/vocab ve kapasite oranı | Answer accuracy ve NLL | Bütün eğri raporlu; tek kolay nokta yok |
 | Overwrite MQAR | Aynı | Aynı key'e 2–8 yeni value | Son yazım doğruluğu | Delta erase/write yararı ölçülüyor |
 | Indirect/paraphrase recall | Aynı | Lexical overlap bucket | Accuracy | Exact-token shortcut ayrıştırılıyor |
-| Router | Ungated, dot, learned, TensorSketch | \(p,m,J\), count norm | Accuracy, state, wall-clock | Sketch yalnız Pareto kazanırsa tutulur |
+| Router | Ungated, dot, learned, TensorSketch | $`p,m,J`$, count norm | Accuracy, state, wall-clock | Sketch yalnız Pareto kazanırsa tutulur |
 | Cache admission | Residual, recency, FIFO, reservoir, random | Cache capacity ve age | Accuracy, retention age, wall-clock | Residual seçimin özgül katkısı ayrışır |
 | CPU streaming | Bütün ana modeller | Batch 1/4/16; kısa ve doygun state | tok/s, TPOT p50/p95/p99, state byte | Referans maliyet eğrisi; liderlik iddiası yok |
 | Sayısal stress | Full model | FP32/BF16; 100K–1M token | NaN/Inf, state norm, denom min | Uzun akışta sonlu ve bounded |
@@ -736,7 +736,7 @@ NIAH tek başına başarı ölçütü değildir. RULER, vanilla NIAH'ı multi-ke
 | Interactive kısa | 512–4K | 128–512 | 1 | TTFT, p50/p95 TPOT, joule/token |
 | Interactive uzun | 16K–128K | 256–1K | 1 | TTFT, state/KV byte, decode tok/s |
 | Throughput | 4K–32K | 256 | 4–64 | Aggregate tok/s, GPU utilization |
-| Saturated streaming | \(>8\times T_\text{retained}\) | 4K+ | 1/4 | State slope, p99 compression latency |
+| Saturated streaming | $`>8\times T_\text{retained}`$ | 4K+ | 1/4 | State slope, p99 compression latency |
 | Prefill | 1K–128K | 1 | 1/8 | Prefill tok/s, TTFT, peak memory |
 | Decode-only | Doygun state snapshot | 1K | 1/8/32 | tok/s, DRAM byte/token, energy |
 
@@ -768,12 +768,12 @@ Her grafik en az şu eksenlerden ikisini birlikte göstermelidir:
 | Archive kapalı | Exact live segmentsin tek başına etkisi | Cap sonrası düşüş |
 | Routing kapalı | Router'ın gerçek katkısı | Quality ve latency |
 | Degree-1 only | En basit router | Quality, byte/token |
-| TensorSketch | Polynomial sinyal | \(p,m,J\) kalite/maliyet eğrisi |
+| TensorSketch | Polynomial sinyal | $`p,m,J`$ kalite/maliyet eğrisi |
 | Rank sweep | Compression kapasitesi | Error ledger, recall, state |
 | Window sweep | Exact yakın bağlam bütçesi | TTFT/TPOT/recall |
 | Live/archive bütçe sweep | Exact-vs-compressed state tahsisi | Pareto frontier |
 | Fusion uniform/fixed/learned | Dynamic branch selection | Quality, entropy, kararlılık |
-| Cache capacity sweep | Exact retained olay bütçesi | Quality, state, \(O(Cd)\) read maliyeti |
+| Cache capacity sweep | Exact retained olay bütçesi | Quality, state, $`O(Cd)`$ read maliyeti |
 | Residual/recency/FIFO/reservoir | Hard admission politikasının değeri | Recall age curve, diversity, latency |
 | Priority age decay açık/kapalı | Cache donması riski | Retention yaşı, yeni bilgi recall |
 | Duplicate/diversity kontrolü | Top-C kapsama riski | Unique semantic cluster ve kalite |
@@ -937,7 +937,7 @@ profil sırasına göre ele alınmalıdır. En pahalı olduğu ölçülmeyen bil
 
 Gelecekte bir sonuç yayınlanırken en güçlü savunulabilir biçim şöyledir:
 
-> “ALUCLU-\(X\), \(Y\) parametre ve \(Z\) MB doygun inference state bütçesinde, aynı eğitim ve donanım koşullarındaki \(B\) baseline'ına göre \(Q\) görevinde \(\Delta\) kalite farkı ve \(L\) p95 TPOT üretmiş; ölçülen Pareto setinde nondominated kalmıştır.”
+> “ALUCLU-$`X`$, $`Y`$ parametre ve $`Z`$ MB doygun inference state bütçesinde, aynı eğitim ve donanım koşullarındaki $`B`$ baseline'ına göre $`Q`$ görevinde $`\Delta`$ kalite farkı ve $`L`$ p95 TPOT üretmiş; ölçülen Pareto setinde nondominated kalmıştır.”
 
 Bu ifade bağlamı, bütçeyi, baseline'ı ve ölçümü birlikte verir; evrensel üstünlük iddiası yapmaz.
 

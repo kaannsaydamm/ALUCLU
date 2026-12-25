@@ -17,7 +17,7 @@ Teslim kapıları:
 - Epizodik payda yalnız exact `z` toplamından geliyor.
 - Router sıfır sıcaklıkta ungated yolla exact aynı ve toplam payda kütlesini
   koruyor.
-- QR + küçük-çekirdek SVD dense \(d\times d\) SVD oluşturmuyor.
+- QR + küçük-çekirdek SVD dense $`d\times d`$ SVD oluşturmuyor.
 - Exact surprise cache batch-bazlı, strict-priority ve sabit kapasiteli.
 - Tarihsel Zoology ve özel diagnostic hedef hizalamaları birbirine
   karıştırılmıyor.

@@ -51,16 +51,40 @@ Este repositorio contiene un backend portátil de referencia, orientado a la
 corrección de la recurrencia token a token. No incluye kernels de GPU
 fusionados, un modelo grande entrenado ni afirmación alguna de récord mundial.
 
+## Resultados de v0.1
+
+La única tarea entrenada en esta versión es deliberadamente fácil. Un modelo de
+14 288 parámetros alcanzó un 90,4 % de respuestas correctas en el pequeño
+diagnóstico de recuerdo de ALUCLU; adivinar entre los cuatro valores da un 25 %.
+Fue una sola semilla y sin modelo de referencia. Demuestra que la arquitectura
+puede aprender, pero no dice nada sobre la capacidad en contextos largos.
+
+En un solo hilo de CPU, un modelo de 363 385 parámetros decodificó una mediana de
+144 tokens por segundo. Los registros originales están en [`results/`](results/).
+
 ## Instalación
 
 Se requiere Python 3.10 o una versión posterior.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-En Linux y macOS se utiliza `.venv/bin/python` en el último comando.
+Linux y macOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## Uso mínimo
 
@@ -95,13 +119,13 @@ de entrenamiento, se utiliza `model.detach_state(state)`.
 
 Puerta completa de la versión portátil:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Comandos individuales:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
@@ -109,7 +133,7 @@ aluclu-benchmark --torch-threads 1
 ```
 
 En un checkout del código fuente también están disponibles los envoltorios
-`scripts\*.py` de los mismos comandos.
+`scripts/*.py` de los mismos comandos.
 
 `benchmark_stream.py` mantiene la generación de tokens aleatorios fuera de la
 ventana de temporización y mide por separado el prefill y la decodificación
@@ -134,16 +158,9 @@ mínima ejecutable con una identidad de protocolo independiente.
 
 El límite superior configurado del horizonte temporal episódico es:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 La caché exacta de sorpresa puede conservar, con independencia de este
 horizonte de antigüedad, los `capacity` registros de mayor prioridad; aun así,
@@ -154,16 +171,16 @@ presupuestos de window, cache, rank y archive.
 
 ## Documentación
 
-- `docs/ARCHITECTURE.md`: ecuaciones, coste de estado/cómputo, registro de
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (en turco): ecuaciones, coste de estado/cómputo, registro de
   errores, causalidad y modos de fallo.
-- `docs/RESEARCH_REPORT_TR.md`: literatura de 2026, alternativas y plan de
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (en turco): literatura de 2026, alternativas y plan de
   benchmarks y ablaciones.
-- `docs/EXECUTION_PLAN_TR.md`: puertas completadas, orden de escalado/fusión en
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (en turco): puertas completadas, orden de escalado/fusión en
   kernels y criterios de detención.
-- `docs/BRAND.md`: nomenclatura de ALUCLU, mensaje técnico y formato de cita.
-- `paper/ALUCLU_paper.pdf`: artículo técnico compilado de 47 páginas; el
+- [`docs/BRAND.md`](docs/BRAND.md) (en turco): nomenclatura de ALUCLU, mensaje técnico y formato de cita.
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): artículo técnico compilado de 47 páginas; el
   código LaTeX y la bibliografía están en `paper/`.
-- `CHANGELOG.md`: cambios de las versiones.
+- [`CHANGELOG.md`](CHANGELOG.md) (en turco): cambios de las versiones.
 
 ## Licencia y cita
 
@@ -171,4 +188,4 @@ El código se distribuye bajo la [licencia MIT](LICENSE). Cita recomendada:
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-El registro legible por máquina se encuentra en `CITATION.cff`.
+El registro legible por máquina se encuentra en [`CITATION.cff`](CITATION.cff).

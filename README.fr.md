@@ -52,16 +52,41 @@ Ce dépôt contient un backend de référence portable axé sur l'exactitude de 
 récurrence token par token. Il ne comprend ni kernel GPU fusionné, ni grand
 modèle entraîné, ni revendication de record mondial.
 
+## Résultats de la v0.1
+
+La seule tâche entraînée dans cette version est volontairement facile. Un modèle de
+14 288 paramètres a atteint 90,4 % de réponses exactes sur le petit diagnostic de
+rappel d'ALUCLU ; un choix au hasard parmi les quatre valeurs donne 25 %. Il
+s'agit d'une seule graine, sans modèle de référence. Cela montre que
+l'architecture peut apprendre, mais ne dit rien de sa capacité sur de longs
+contextes.
+
+Sur un seul thread CPU, un modèle de 363 385 paramètres a décodé une médiane de
+144 tokens par seconde. Les données brutes se trouvent dans [`results/`](results/).
+
 ## Installation
 
 Python 3.10 ou une version ultérieure est requis.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-Sous Linux et macOS, `.venv/bin/python` est utilisé dans la dernière commande.
+Linux et macOS :
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## Utilisation minimale
 
@@ -96,20 +121,20 @@ segments d'entraînement, il convient d'utiliser `model.detach_state(state)`.
 
 Porte de validation complète de la version portable :
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Commandes individuelles :
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
 aluclu-benchmark --torch-threads 1
 ```
 
-Dans un checkout du code source, les wrappers `scripts\*.py` de ces mêmes
+Dans un checkout du code source, les wrappers `scripts/*.py` de ces mêmes
 commandes sont également disponibles.
 
 `benchmark_stream.py` maintient la génération de tokens aléatoires en dehors de
@@ -135,16 +160,9 @@ exécutable minimale sous une identité de protocole distincte.
 
 La borne supérieure configurée de l'horizon temporel épisodique est :
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 Indépendamment de cet horizon d'ancienneté, le cache exact de surprise peut
 conserver les `capacity` enregistrements ayant la priorité la plus élevée ; sa
@@ -155,17 +173,17 @@ son API les budgets de window, cache, rank et archive.
 
 ## Documentation
 
-- `docs/ARCHITECTURE.md` : équations, coût de l'état et du calcul, registre
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (en turc) : équations, coût de l'état et du calcul, registre
   d'erreurs, causalité et modes de défaillance.
-- `docs/RESEARCH_REPORT_TR.md` : littérature de 2026, solutions alternatives,
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (en turc) : littérature de 2026, solutions alternatives,
   ainsi que plan de benchmarks et d'ablations.
-- `docs/EXECUTION_PLAN_TR.md` : portes franchies, ordre de mise à l'échelle et
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (en turc) : portes franchies, ordre de mise à l'échelle et
   de fusion en kernels, ainsi que critères d'arrêt.
-- `docs/BRAND.md` : dénomination d'ALUCLU, message technique et format de
+- [`docs/BRAND.md`](docs/BRAND.md) (en turc) : dénomination d'ALUCLU, message technique et format de
   citation.
-- `paper/ALUCLU_paper.pdf` : article technique compilé de 47 pages ; la source
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf) : article technique compilé de 47 pages ; la source
   LaTeX et la bibliographie se trouvent dans `paper/`.
-- `CHANGELOG.md` : modifications des versions.
+- [`CHANGELOG.md`](CHANGELOG.md) (en turc) : modifications des versions.
 
 ## Licence et citation
 
@@ -173,4 +191,4 @@ Le code est distribué sous [licence MIT](LICENSE). Citation recommandée :
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-L'enregistrement lisible par machine se trouve dans `CITATION.cff`.
+L'enregistrement lisible par machine se trouve dans [`CITATION.cff`](CITATION.cff).

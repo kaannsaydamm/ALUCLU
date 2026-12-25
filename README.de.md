@@ -52,16 +52,40 @@ Dieses Repository stellt ein portables, token-rekurrentes
 Korrektheits-Backend bereit. Es erhebt keinen Anspruch auf einen fusionierten
 GPU-Kernel, ein trainiertes großes Modell oder einen Weltrekord.
 
+## Ergebnisse in v0.1
+
+Die einzige in dieser Version trainierte Aufgabe ist bewusst einfach. Ein Modell mit
+14.288 Parametern erreichte 90,4 % richtige Antworten in ALUCLUs kleinem
+Abruftest; Raten unter den vier Werten ergibt 25 %. Das war ein einzelner Seed
+ohne Vergleichsmodell. Es zeigt, dass die Architektur lernen kann, sagt aber
+nichts über die Kapazität bei langen Kontexten aus.
+
+Auf einem CPU-Thread decodierte ein Modell mit 363.385 Parametern im Median
+144 Tokens pro Sekunde. Die Rohdaten liegen unter [`results/`](results/).
+
 ## Installation
 
 Python 3.10 oder neuer ist erforderlich.
 
+Windows (PowerShell):
+
 ```powershell
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -e ".[test]"
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[test]"
 ```
 
-Unter Linux und macOS wird im letzten Befehl `.venv/bin/python` verwendet.
+Linux und macOS:
+
+```bash
+git clone https://github.com/kaannsaydamm/ALUCLU.git
+cd ALUCLU
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[test]"
+```
 
 ## Minimales Beispiel
 
@@ -97,13 +121,13 @@ verwendet.
 
 Vollständige Prüfung der portablen Version:
 
-```powershell
-python scripts\validate_release.py
+```bash
+python scripts/validate_release.py
 ```
 
 Einzelne Prüfungen:
 
-```powershell
+```bash
 python -m pytest
 aluclu-train-mqar --steps 200
 aluclu-train-zoology-mqar --input-seq-len 64 --num-kv-pairs 4
@@ -111,7 +135,7 @@ aluclu-benchmark --torch-threads 1
 ```
 
 In einem Quellcode-Checkout stehen für dieselben Befehle außerdem die
-Wrapper unter `scripts\*.py` zur Verfügung.
+Wrapper unter `scripts/*.py` zur Verfügung.
 
 `benchmark_stream.py` erzeugt Zufallstokens außerhalb des gemessenen
 Zeitfensters und misst Prefill und rekurrentes Decoding getrennt. Das Ergebnis
@@ -136,16 +160,9 @@ ausführbare Korrektur unter einer separaten Protokollkennung.
 
 Die konfigurierte Obergrenze des episodischen Zeithorizonts lautet:
 
-\[
-T_{\mathrm{retained}}
-=
-\texttt{segment\_size}
-\left(
-1+\texttt{live\_segments}
-+\texttt{archive\_slots}\,
-\texttt{archive\_segments\_per\_slot}
-\right).
-\]
+```text
+T_retained = segment_size * (1 + live_segments + archive_slots * archive_segments_per_slot)
+```
 
 Unabhängig von diesem Altershorizont kann der Exact-Surprise-Cache die
 `capacity`-Einträge mit der höchsten Priorität behalten; seine Kapazität bleibt
@@ -156,16 +173,16 @@ sondern legt die Budgets für Window, Cache, Rank und Archive in der API offen.
 
 ## Dokumentation
 
-- `docs/ARCHITECTURE.md`: Gleichungen, Zustands- und Rechenkosten,
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (auf Türkisch): Gleichungen, Zustands- und Rechenkosten,
   Fehlerprotokoll, Kausalität und Fehlermodi.
-- `docs/RESEARCH_REPORT_TR.md`: Literatur aus dem Jahr 2026, Alternativen sowie
+- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (auf Türkisch): Literatur aus dem Jahr 2026, Alternativen sowie
   Benchmark- und Ablationsplan.
-- `docs/EXECUTION_PLAN_TR.md`: abgeschlossene Gates, Reihenfolge der Skalierung
+- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (auf Türkisch): abgeschlossene Gates, Reihenfolge der Skalierung
   und Kernel-Implementierung sowie Abbruchkriterien.
-- `docs/BRAND.md`: Benennung von ALUCLU, technische Botschaft und Zitierweise.
-- `paper/ALUCLU_paper.pdf`: kompilierter 47-seitiger technischer Artikel;
+- [`docs/BRAND.md`](docs/BRAND.md) (auf Türkisch): Benennung von ALUCLU, technische Botschaft und Zitierweise.
+- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): kompilierter 47-seitiger technischer Artikel;
   LaTeX-Quelltext und Bibliografie befinden sich unter `paper/`.
-- `CHANGELOG.md`: Versionsänderungen.
+- [`CHANGELOG.md`](CHANGELOG.md) (auf Türkisch): Versionsänderungen.
 
 ## Lizenz und Zitation
 
@@ -174,4 +191,4 @@ Zitierweise:
 
 > ALUCLU Memory Architecture, Kaan Kadir Aluçlu, 2026.
 
-Der maschinenlesbare Eintrag befindet sich in `CITATION.cff`.
+Der maschinenlesbare Eintrag befindet sich in [`CITATION.cff`](CITATION.cff).
