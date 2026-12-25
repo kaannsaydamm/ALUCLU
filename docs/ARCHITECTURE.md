@@ -72,13 +72,13 @@ ayrıca açıklanır.
 Katmanlar 1-tabanlı düşünülürse:
 
 - her katmanda `GatedDeltaRule2` vardır;
-- $`l \bmod \texttt{local_attention_every}=0`$ ise
+- $`l \bmod \texttt{local\_attention\_every}=0`$ ise
   `BoundedLocalAttention` vardır;
 - episodic config verilmiş ve
-  $`l \bmod \texttt{episodic_every}=0`$ ise
+  $`l \bmod \texttt{episodic\_every}=0`$ ise
   `BoundedEpisodicMemory` vardır.
 - exact-cache config verilmiş ve
-  $`l \bmod \texttt{exact_cache_every}=0`$ ise
+  $`l \bmod \texttt{exact\_cache\_every}=0`$ ise
   `ResidualSurpriseCache` vardır.
 
 Dolayısıyla local branch sayısı
@@ -87,7 +87,7 @@ Dolayısıyla local branch sayısı
 N_{\mathrm{local}}
 =
 \left\lfloor
-\frac{L}{\texttt{local_attention_every}}
+\frac{L}{\texttt{local\_attention\_every}}
 \right\rfloor
 ```
 
@@ -97,7 +97,7 @@ ve episodic config mevcutsa episodic branch sayısı
 N_{\mathrm{epi}}
 =
 \left\lfloor
-\frac{L}{\texttt{episodic_every}}
+\frac{L}{\texttt{episodic\_every}}
 \right\rfloor
 ```
 
@@ -109,7 +109,7 @@ Exact-cache config mevcutsa exact-cache branch sayısı:
 N_{\mathrm{exact}}
 =
 \left\lfloor
-\frac{L}{\texttt{exact_cache_every}}
+\frac{L}{\texttt{exact\_cache\_every}}
 \right\rfloor
 ```
 
@@ -228,7 +228,7 @@ Bir branch için:
 ```math
 \texttt{context}
 =
-[\texttt{conv_history};x_{1:T}],
+[\texttt{conv\_history};x_{1:T}],
 ```
 
 ```math
@@ -238,7 +238,7 @@ Bir branch için:
 ```
 
 ```math
-\texttt{next_history}
+\texttt{next\_history}
 =
 \texttt{context}_{-(\kappa-1):}.
 ```
@@ -289,7 +289,7 @@ w_t=\sigma(W_wh_t+b_w).
 Kodda `decay_log_scale` üstel alınır:
 
 ```math
-a=\exp(\texttt{decay_log_scale})>0.
+a=\exp(\texttt{decay\_log\_scale})>0.
 ```
 
 Token-dependent decay:
@@ -300,7 +300,7 @@ Token-dependent decay:
 -a\odot
 \mathrm{softplus}
 \left(
-W_\gamma h_t+\texttt{decay_offset}
+W_\gamma h_t+\texttt{decay\_offset}
 \right),
 ```
 
@@ -310,7 +310,7 @@ W_\gamma h_t+\texttt{decay_offset}
 \max
 \left(
 \exp(\log\gamma_t),
-\texttt{decay_min}
+\texttt{decay\_min}
 \right).
 ```
 
@@ -399,7 +399,7 @@ Gated Delta kernel'i değil, token-wise correctness oracle ve CPU fallback'tir.
 Bir local head genişliği
 
 ```math
-d_h=d/\texttt{local_heads}
+d_h=d/\texttt{local\_heads}
 ```
 
 olur. Cache her token'da:
@@ -419,7 +419,7 @@ s_{t,j,h}
 =
 \frac{q_{t,h}^\top k_{j,h}}{\sqrt{d_h}}
 -
-\mathrm{softplus}(\texttt{slope_raw}_h)
+\mathrm{softplus}(\texttt{slope\_raw}_h)
 \,(t-j).
 ```
 
@@ -663,9 +663,9 @@ f_{\min}
 burada:
 
 ```math
-f_{\min}=\texttt{feature_floor}>0,
+f_{\min}=\texttt{feature\_floor}>0,
 \qquad
-f_{\max}=\texttt{feature_ceiling}>f_{\min}.
+f_{\max}=\texttt{feature\_ceiling}>f_{\min}.
 ```
 
 Floating-point doygunluğu dahil:
@@ -677,15 +677,15 @@ f_{\min}\le\phi(x)\le f_{\max}.
 Kod değişkenleri:
 
 ```math
-q_t^+=\phi(\texttt{query_projection}(h_t)),
+q_t^+=\phi(\texttt{query\_projection}(h_t)),
 ```
 
 ```math
-k_t^+=\phi(\texttt{key_projection}(h_t)),
+k_t^+=\phi(\texttt{key\_projection}(h_t)),
 ```
 
 ```math
-v_t=\texttt{value_projection}(h_t).
+v_t=\texttt{value\_projection}(h_t).
 ```
 
 Her `MemorySlot`, token kümesi $`\mathcal I_i`$ için:
@@ -769,7 +769,7 @@ u_t
 =
 \mathrm{L2Normalize}
 \left(
-\texttt{route_projection}(h_t),
+\texttt{route\_projection}(h_t),
 \epsilon
 \right)
 \in\mathbb R^{d_r}.
@@ -785,13 +785,13 @@ TensorSketch:
 Slot state'i:
 
 ```math
-\texttt{route_sum}_i
+\texttt{route\_sum}_i
 =
 \sum_{t\in\mathcal I_i}u_t,
 ```
 
 ```math
-\texttt{sketch_sum}_{i,j}
+\texttt{sketch\_sum}_{i,j}
 =
 \sum_{t\in\mathcal I_i}\psi_j(u_t),
 ```
@@ -813,7 +813,7 @@ degree-1 score:
 \ell_i
 =
 \frac{
-u_q^\top\texttt{route_sum}_i
+u_q^\top\texttt{route\_sum}_i
 }{
 \sqrt{\max(\texttt{count}_i,1)}
 }.
@@ -828,7 +828,7 @@ Polynomial score:
 \mathrm{median}_{j=1,\ldots,J}
 \left[
 \psi_j(u_q)^\top
-\texttt{sketch_sum}_{i,j}
+\texttt{sketch\_sum}_{i,j}
 \right]
 }{
 \sqrt{\max(\texttt{count}_i,1)}
@@ -840,7 +840,7 @@ Polynomial score:
 ```math
 (\pi_1,\pi_p)
 =
-\mathrm{softmax}(\texttt{mix_logits}),
+\mathrm{softmax}(\texttt{mix\_logits}),
 ```
 
 ```math
@@ -871,16 +871,16 @@ Kodda `temperature` işaretli ve bounded'dır:
 ```math
 \theta
 =
-\texttt{max_temperature}
-\tanh(\texttt{temperature_raw}),
+\texttt{max\_temperature}
+\tanh(\texttt{temperature\_raw}),
 ```
 
 ```math
--\texttt{max_temperature}
+-\texttt{max\_temperature}
 <
 \theta
 <
-\texttt{max_temperature}.
+\texttt{max\_temperature}.
 ```
 
 Pozitif $`\theta`$ yüksek score'u, negatif $`\theta`$ düşük score'u tercih eder.
@@ -902,7 +902,7 @@ Clamped log-weight:
 ```math
 \widetilde w_i=\exp(\eta_i)>0,
 \qquad
-L_w=\texttt{max_log_weight}.
+L_w=\texttt{max\_log\_weight}.
 ```
 
 Kütle normalizer'ı:
@@ -1288,9 +1288,9 @@ slotu öne çıkarabilir.
 Tanımla:
 
 ```math
-d_r=\texttt{router_dimension},
+d_r=\texttt{router\_dimension},
 \qquad
-Jm=\texttt{n_sketches}\times\texttt{sketch_dim}.
+Jm=\texttt{n\_sketches}\times\texttt{sketch\_dim}.
 ```
 
 Bir full current/live slotun eleman sayısı:
@@ -1559,7 +1559,7 @@ Branch output'ları $`b_j`$ olsun. Her biri:
 ```math
 \widetilde b_j
 =
-\texttt{branch_scale}_j
+\texttt{branch\_scale}_j
 \mathrm{RMSNorm}_j(b_j)
 ```
 
@@ -1572,7 +1572,7 @@ Birden fazla branch varsa:
 =
 \mathrm{softmax}
 \left(
-\texttt{fusion_projection}(h_t)
+\texttt{fusion\_projection}(h_t)
 \right),
 ```
 
