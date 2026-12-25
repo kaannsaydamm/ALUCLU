@@ -14,7 +14,7 @@
   <strong>العربية</strong>
 </p>
 
-[ALUCLU](https://github.com/kaannsaydamm/ALUCLU)، التي صمّمها
+‏[ALUCLU](https://github.com/kaannsaydamm/ALUCLU)، التي صمّمها
 Kaan Kadir Aluçlu، هي بنية بحثية من نوع decoder-only تجمع أربعة أنظمة فيزيائية
 متميزة للذاكرة في كتلة واحدة قابلة للتعلّم، بدلاً من إجبار التدفقات الطويلة
 على استخدام آلية ذاكرة واحدة.
@@ -76,7 +76,7 @@ python -m venv .venv
 python -m pip install -e ".[test]"
 ```
 
-Linux وmacOS:
+‏Linux وmacOS:
 
 ```bash
 git clone https://github.com/kaannsaydamm/ALUCLU.git
@@ -140,8 +140,8 @@ prefill وrecurrent decode كلًّا على حدة. ولا تصح النتيج�
 
 ## بروتوكولا MQAR
 
-- `generate_mqar_batch`: بروتوكول تشخيصي صغير للرمز التالي خاص بـ ALUCLU.
-- `generate_zoology_mqar_batch`: دلالات الهدف الخاصة بالمولّد التاريخي لـ
+- ‏`generate_mqar_batch`: بروتوكول تشخيصي صغير للرمز التالي خاص بـ ALUCLU.
+- ‏`generate_zoology_mqar_batch`: دلالات الهدف الخاصة بالمولّد التاريخي لـ
   Zoology ICLR-2024، والمحاذاة عند موضع الاستعلام. لا يطبّق هذا المسار إزاحة
   إضافية للرمز التالي؛ بل يستخدم `zoology_mqar_loss`.
 
@@ -166,16 +166,16 @@ T_retained = segment_size * (1 + live_segments + archive_slots * archive_segment
 
 ## الوثائق
 
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (بالتركية): المعادلات، وتكلفة الحالة/الحوسبة، وسجل الأخطاء،
+- ‏[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (بالتركية): المعادلات، وتكلفة الحالة/الحوسبة، وسجل الأخطاء،
   والسببية، وأنماط الفشل.
-- [`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (بالتركية): أدبيات عام 2026، والبدائل، وخطة القياس
+- ‏[`docs/RESEARCH_REPORT_TR.md`](docs/RESEARCH_REPORT_TR.md) (بالتركية): أدبيات عام 2026، والبدائل، وخطة القياس
   المعياري ودراسات الاستئصال.
-- [`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (بالتركية): البوابات المكتملة، وترتيب التوسّع وبناء النوى،
+- ‏[`docs/EXECUTION_PLAN_TR.md`](docs/EXECUTION_PLAN_TR.md) (بالتركية): البوابات المكتملة، وترتيب التوسّع وبناء النوى،
   ومعايير الإيقاف.
-- [`docs/BRAND.md`](docs/BRAND.md) (بالتركية): تسمية ALUCLU، والرسالة التقنية، وصيغة الاستشهاد.
-- [`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): الورقة التقنية المجمعة في 47 صفحة؛ يوجد مصدر
+- ‏[`docs/BRAND.md`](docs/BRAND.md) (بالتركية): تسمية ALUCLU، والرسالة التقنية، وصيغة الاستشهاد.
+- ‏[`paper/ALUCLU_paper.pdf`](paper/ALUCLU_paper.pdf): الورقة التقنية المجمعة في 47 صفحة؛ يوجد مصدر
   LaTeX والمراجع في `paper/`.
-- [`CHANGELOG.md`](CHANGELOG.md) (بالتركية): تغييرات الإصدارات.
+- ‏[`CHANGELOG.md`](CHANGELOG.md) (بالتركية): تغييرات الإصدارات.
 
 ## الترخيص والاستشهاد
 
